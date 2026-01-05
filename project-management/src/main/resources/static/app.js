@@ -49,42 +49,68 @@ async function api(endpoint, method = 'GET', body = null) {
     const opts = { method, headers };
     if (body) opts.body = JSON.stringify(body);
 
-    const res = await fetch(endpoint, opts);
-    if (res.status === 401 || res.status === 403) {
-        logout();
-        return null;
+    try {
+        const res = await fetch(endpoint, opts);
+        if (res.status === 401 || res.status === 403) {
+            logout();
+            return null;
+        }
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+    } catch (error) {
+        console.error('API Error:', error);
+        throw error;
     }
-    return res.json(); // assuming json response
 }
 
 /* Auth Functions */
 async function login(username, password) {
-    const res = await fetch(`${AUTH_URL}/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-    });
-    const data = await res.json();
-    if (data.token) {
-        token = data.token;
-        localStorage.setItem('jwt_token', token);
-        showApp();
-    } else {
-        alert('Login failed');
+    try {
+        const res = await fetch(`${AUTH_URL}/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        
+        if (!res.ok) {
+            alert('Login failed: Invalid credentials');
+            return;
+        }
+        
+        const data = await res.json();
+        if (data.token) {
+            token = data.token;
+            localStorage.setItem('jwt_token', token);
+            showApp();
+        } else {
+            alert('Login failed: No token received');
+        }
+    } catch (error) {
+        console.error('Login error:', error);
+        alert('Login failed: ' + error.message);
     }
 }
 
 async function register(username, email, password) {
-    const res = await fetch(`${AUTH_URL}/register`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, email, password })
-    });
-    if (res.ok) {
-        alert('Registered! Please login.');
-        showAuth('login');
-    } else {
-        alert('Registration failed');
+    try {
+        const res = await fetch(`${AUTH_URL}/register`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, email, password })
+        });
+        
+        if (res.ok) {
+            alert('Registered successfully! Please login.');
+            showAuth('login');
+        } else {
+            const errorText = await res.text();
+            alert('Registration failed: ' + (errorText || 'Username may already exist'));
+        }
+    } catch (error) {
+        console.error('Registration error:', error);
+        alert('Registration failed: ' + error.message);
     }
 }
 
@@ -120,20 +146,30 @@ async function createProject(name) {
 }
 
 async function loadProjects() {
-    const projects = await api(`${API_URL}/projects`);
-    const list = document.getElementById('project-list');
-    list.innerHTML = '';
-    projects.forEach(p => {
-        const div = document.createElement('div');
-        div.className = 'item';
-        div.innerHTML = `
-            <div class="item-content">
-                <h3>${p.name} <span class="badge badge-${p.status}">${p.status}</span></h3>
-            </div>
-            <button class="btn secondary" onclick="viewTasks('${p.id}', '${p.name}', '${p.status}')">Manage</button>
-        `;
-        list.appendChild(div);
-    });
+    try {
+        const projects = await api(`${API_URL}/projects`);
+        const list = document.getElementById('project-list');
+        list.innerHTML = '';
+        
+        if (!projects || projects.length === 0) {
+            list.innerHTML = '<p style="text-align: center; color: #666;">No projects yet. Create one above!</p>';
+            return;
+        }
+        
+        projects.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'item';
+            div.innerHTML = `
+                <div class="item-content">
+                    <h3>${p.name} <span class="badge badge-${p.status}">${p.status}</span></h3>
+                </div>
+                <button class="btn secondary" onclick="viewTasks('${p.id}', '${p.name}', '${p.status}')">Manage</button>
+            `;
+            list.appendChild(div);
+        });
+    } catch (error) {
+        console.error('Load projects error:', error);
+    }
 }
 
 function viewTasks(id, name, status) {
@@ -179,25 +215,35 @@ async function createTask(projectId, title) {
 }
 
 async function loadTasks(projectId) {
-    const tasks = await api(`${API_URL}/projects/${projectId}/tasks`);
-    const list = document.getElementById('task-list');
-    list.innerHTML = '';
-    tasks.forEach(t => {
-        const div = document.createElement('div');
-        div.className = 'item';
-        const completedClass = t.completed ? 'completed' : '';
-        const btn = !t.completed
-            ? `<button class="btn primary" onclick="completeTask('${t.id}', '${projectId}')">Done</button>`
-            : `<span class="badge badge-ACTIVE">Completed</span>`;
+    try {
+        const tasks = await api(`${API_URL}/projects/${projectId}/tasks`);
+        const list = document.getElementById('task-list');
+        list.innerHTML = '';
+        
+        if (!tasks || tasks.length === 0) {
+            list.innerHTML = '<p style="text-align: center; color: #666;">No tasks yet. Add one above!</p>';
+            return;
+        }
+        
+        tasks.forEach(t => {
+            const div = document.createElement('div');
+            div.className = 'item';
+            const completedClass = t.completed ? 'completed' : '';
+            const btn = !t.completed
+                ? `<button class="btn primary" onclick="completeTask('${t.id}', '${projectId}')">Done</button>`
+                : `<span class="badge badge-ACTIVE">Completed</span>`;
 
-        div.innerHTML = `
-            <div class="item-content ${completedClass}">
-                <h3>${t.title}</h3>
-            </div>
-            ${btn}
-        `;
-        list.appendChild(div);
-    });
+            div.innerHTML = `
+                <div class="item-content ${completedClass}">
+                    <h3>${t.title}</h3>
+                </div>
+                ${btn}
+            `;
+            list.appendChild(div);
+        });
+    } catch (error) {
+        console.error('Load tasks error:', error);
+    }
 }
 
 async function completeTask(id, projectId) {

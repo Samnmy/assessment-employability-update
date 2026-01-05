@@ -66,9 +66,62 @@ The user database is initially empty. You can register a new user through the UI
 To execute the mandatory unit tests (which verify business rules without loading the Spring context):
 
 ```bash
-docker compose run backend mvn test
+docker compose run app mvn test
 ```
 *Or if you have Maven installed locally:*
 ```bash
 mvn test
 ```
+
+## 📡 API Endpoints
+
+### Authentication
+- **POST** `/api/auth/register` - Register a new user
+  ```json
+  {
+    "username": "john",
+    "email": "john@example.com",
+    "password": "password123"
+  }
+  ```
+- **POST** `/api/auth/login` - Login and receive JWT token
+  ```json
+  {
+    "username": "john",
+    "password": "password123"
+  }
+  ```
+  Response: `{ "token": "jwt-token-here" }`
+
+### Projects (Require Authentication)
+- **POST** `/api/projects` - Create a new project
+  ```json
+  {
+    "name": "My New Project"
+  }
+  ```
+- **GET** `/api/projects` - Get all projects for the current user
+- **PATCH** `/api/projects/{id}/activate` - Activate a project (requires at least one active task)
+
+### Tasks (Require Authentication)
+- **POST** `/api/projects/{projectId}/tasks` - Create a task in a project
+  ```json
+  {
+    "title": "Implement feature X"
+  }
+  ```
+- **GET** `/api/projects/{projectId}/tasks` - Get all tasks for a project
+- **PATCH** `/api/tasks/{id}/complete` - Mark a task as completed
+
+**Note**: All authenticated endpoints require a `Authorization: Bearer {token}` header.
+
+## 📋 Business Rules
+1. **Project Creation**: Projects are created in `DRAFT` status by default.
+2. **Project Activation**: A project can only be activated if it has at least one active (non-deleted) task.
+3. **Access Control**: Only the project owner can manage (activate, add tasks, complete tasks) their projects.
+4. **Task Completion**: Tasks can only be marked as completed by the project owner.
+
+## 📚 Additional Information
+- **Swagger Documentation**: Available at `http://localhost:8080/swagger-ui.html` when the application is running.
+- **Database**: MySQL 8.0 running on port 3307 (host) and 3306 (container).
+- **Application Port**: 8080
