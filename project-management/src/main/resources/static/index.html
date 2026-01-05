@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Manager Pro</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+
+        <!-- Auth Section -->
+        <section id="auth-section" class="card">
+            <h1 class="logo">Project Manager Pro</h1>
+            <div class="tabs">
+                <button class="tab active" onclick="showAuth('login')">Login</button>
+                <button class="tab" onclick="showAuth('register')">Register</button>
+            </div>
+
+            <form id="login-form">
+                <h2>Login</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-user" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-pass" required>
+                </div>
+                <button type="submit" class="btn primary">Login</button>
+            </form>
+
+            <form id="register-form" class="hidden">
+                <h2>Register</h2>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="reg-user" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="reg-pass" required>
+                </div>
+                <button type="submit" class="btn primary">Register</button>
+            </form>
+        </section>
+
+        <!-- Main App Section -->
+        <div id="app-section" class="hidden">
+            <header>
+                <h1 class="logo-small">PM Pro</h1>
+                <button onclick="logout()" class="btn secondary">Logout</button>
+            </header>
+
+            <main>
+                <section class="card">
+                    <h2>Create Project</h2>
+                    <form id="project-form">
+                        <div class="form-group">
+                            <label>Project Name</label>
+                            <input type="text" id="p-name" required>
+                        </div>
+                        <button type="submit" class="btn primary">Create Project</button>
+                    </form>
+                </section>
+
+                <section class="card">
+                    <h2>My Projects</h2>
+                    <div id="project-list" class="list"></div>
+                </section>
+
+                <section id="task-section" class="card hidden">
+                    <div class="header-row">
+                        <h2>Tasks for <span id="current-project-name"></span></h2>
+                        <button onclick="closeTasks()" class="btn secondary">Close</button>
+                    </div>
+                    <div class="header-row" style="margin-bottom: 1rem;">
+                        <button id="activate-btn" class="btn action hidden" onclick="activateProject()">Activate
+                            Project</button>
+                        <span id="project-status-badge" class="badge"></span>
+                    </div>
+
+                    <form id="task-form">
+                        <input type="hidden" id="t-project-id">
+                        <div class="form-group">
+                            <label>Task Title</label>
+                            <input type="text" id="t-title" required>
+                        </div>
+                        <button type="submit" class="btn primary">Add Task</button>
+                    </form>
+
+                    <div id="task-list" class="list"></div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script src="app.js"></script>
+</body>
+
+</html>
