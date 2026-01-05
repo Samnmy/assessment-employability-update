@@ -2,6 +2,20 @@ const API_URL = '/api';
 const AUTH_URL = '/api/auth';
 let token = localStorage.getItem('jwt_token');
 
+// Toggle password visibility
+function togglePassword(inputId) {
+    const input = document.getElementById(inputId);
+    const toggle = input.nextElementSibling;
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        toggle.textContent = '🙈';
+    } else {
+        input.type = 'password';
+        toggle.textContent = '👁️';
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if (token) {
         showApp();
@@ -83,6 +97,7 @@ async function login(username, password) {
         if (data.token) {
             token = data.token;
             localStorage.setItem('jwt_token', token);
+            localStorage.setItem('username', username);
             showApp();
         } else {
             alert('Login failed: No token received');
@@ -103,6 +118,7 @@ async function register(username, email, password) {
         
         if (res.ok) {
             alert('Registered successfully! Please login.');
+            localStorage.setItem('username', username);
             showAuth('login');
         } else {
             const errorText = await res.text();
@@ -117,6 +133,7 @@ async function register(username, email, password) {
 function logout() {
     token = null;
     localStorage.removeItem('jwt_token');
+    localStorage.removeItem('username');
     document.getElementById('app-section').classList.add('hidden');
     document.getElementById('auth-section').classList.remove('hidden');
 }
@@ -124,18 +141,32 @@ function logout() {
 function showAuth(type) {
     document.getElementById('auth-section').classList.remove('hidden');
     document.getElementById('app-section').classList.add('hidden');
+    
+    // Update tab active states
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(tab => tab.classList.remove('active'));
+    
     if (type === 'login') {
         document.getElementById('login-form').classList.remove('hidden');
         document.getElementById('register-form').classList.add('hidden');
+        tabs[0].classList.add('active'); // Activate Login tab
     } else {
         document.getElementById('login-form').classList.add('hidden');
         document.getElementById('register-form').classList.remove('hidden');
+        tabs[1].classList.add('active'); // Activate Register tab
     }
 }
 
 function showApp() {
     document.getElementById('auth-section').classList.add('hidden');
     document.getElementById('app-section').classList.remove('hidden');
+    
+    // Update header with username
+    const username = localStorage.getItem('username');
+    if (username) {
+        document.querySelector('.logo-small').textContent = username;
+    }
+    
     loadProjects();
 }
 

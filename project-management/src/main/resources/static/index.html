@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Manager Pro</title>
     <link rel="stylesheet" href="styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -29,6 +29,7 @@
                 <div class="form-group">
                     <label>Password</label>
                     <input type="password" id="login-pass" required>
+                    <span class="password-toggle" onclick="togglePassword('login-pass')">👁️</span>
                 </div>
                 <button type="submit" class="btn primary">Login</button>
             </form>
@@ -46,6 +47,7 @@
                 <div class="form-group">
                     <label>Password</label>
                     <input type="password" id="reg-pass" required>
+                    <span class="password-toggle" onclick="togglePassword('reg-pass')">👁️</span>
                 </div>
                 <button type="submit" class="btn primary">Register</button>
             </form>
@@ -54,7 +56,7 @@
         <!-- Main App Section -->
         <div id="app-section" class="hidden">
             <header>
-                <h1 class="logo-small">PM Pro</h1>
+                <h1 class="logo-small">{user}</h1>
                 <button onclick="logout()" class="btn secondary">Logout</button>
             </header>
 
